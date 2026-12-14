@@ -57,7 +57,9 @@ Optional: copy `.env.example` to `.env` for your own reference, or paste a CoinG
 
 ## Screenshots
 
-Screenshots are being added soon: hero with live market strip, invoice quote with liquidity badge and QR, and trending Solana pools.
+![Invoice quote, liquidity badge and Solana Pay QR](docs/screenshot-invoice.png)
+![Live CoinGecko market strip in naira](docs/screenshot-market.png)
+![Trending Solana pools from CoinGecko on-chain data](docs/screenshot-pools.png)
 
 ## Roadmap
 
