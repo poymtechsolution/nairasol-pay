@@ -1,0 +1,1 @@
+{"background_color":"#07130f","description":"Price in naira. Get paid in Solana tokens with a live CoinGecko rate and liquidity check.","display":"standalone","icons":[{"purpose":"any maskable","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"name":"NairaSol Pay","scope":"./","short_name":"NairaSol","start_url":"./","theme_color":"#07130f"}

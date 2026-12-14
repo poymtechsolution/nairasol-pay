@@ -6,6 +6,8 @@ NairaSol Pay is a consumer payment app for Nigerian merchants and creators. A me
 
 Built for the **Long Tail: a CoinGecko API Hackathon on Solana** (Consumer Apps track) by POYMTECHSolution, Ilorin, Nigeria.
 
+**Judge quick-start:** open the live demo and tap **“▶ Try the 1-tap judge demo”** — it fills a ₦25,000 Bashara Modest Fashion sample invoice and fetches the live USDC quote, liquidity badge and Solana Pay QR in one tap. No wallet or signup needed to evaluate; Connect Wallet (Phantom/Solflare) and paste-address both work for real use.
+
 ## Live demo
 
 https://poymtechsolution.github.io/nairasol-pay/
@@ -24,6 +26,20 @@ Nigerian commerce runs on naira prices and WhatsApp chats. Crypto payments break
 6. The merchant taps "Check if paid" — the app queries Solana RPC for the invoice reference and links to the transaction on Solscan.
 
 No custody, no seed phrases, no accounts. Funds move wallet-to-wallet on Solana.
+
+## Product features
+
+- **Connect Wallet** (Phantom/Solflare injected providers) with connected-address display, disconnect/change, account-change handling, and paste-address fallback for visitors without a wallet.
+- **Token selector** for USDC, SOL, BONK, JUP and WIF with plain-language labels (stable / long-tail) so merchants see risk before choosing.
+- **Live quote with 60-second refresh countdown** — the ₦ price stays fixed; the app warns when a quote is stale and should be refreshed before paying.
+- **Liquidity safety badge + meter** (deep / moderate / thin) from real Solana pool data, filtered to pools containing the token's actual mint.
+- **Fees & slippage clarity** in plain English: NairaSol Pay fee ₦0, Solana network fee shown in the payer's wallet, no in-app swap/slippage, DEX fees only if the merchant later swaps.
+- **Solana Pay QR + WhatsApp invoice + copy/share/print** — invoice links open a polished customer payment view that re-quotes live.
+- **Payment status states** (waiting / checking / paid / error) with automatic on-chain checks every 15 seconds while the page is open, plus manual “Check if paid” and Solscan links. No trusting screenshots.
+- **Merchant dashboard (this device only):** invoice count, naira totals, paid count/total, recent invoices (tap to reload), CSV export and clear-history. History lives only in browser localStorage — nothing is uploaded.
+- **Live market strip** (SOL, BTC, ETH, USDC, BONK, JUP in ₦) and **trending Solana pools** table, with loading skeletons and retry states.
+- **Installable PWA metadata** (`manifest.webmanifest`, `icon.svg`), Open Graph/Twitter cards, accessibility (labels, aria-live status, focus rings, skip link), and phone-first responsive layout.
+- **How it works, Why CoinGecko + Solana, and FAQ/security** sections in-app, including the no-custody / never-share-your-seed-phrase warning.
 
 ## How CoinGecko API is used
 
@@ -64,7 +80,6 @@ Optional: copy `.env.example` to `.env` for your own reference, or paste a CoinG
 
 ## Roadmap
 
-- Merchant dashboard with invoice history and naira totals
 - USDC settlement guidance and off-ramp education for merchants
 - More tokens and tokenized assets, priced in ₦
 - Yoruba and Hausa language options for wider Nigerian adoption
