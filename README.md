@@ -8,7 +8,7 @@ Built for the **Long Tail: a CoinGecko API Hackathon on Solana** (Consumer Apps 
 
 ## Live demo
 
-_Add the GitHub Pages link here after publishing._
+https://poymtechsolution.github.io/nairasol-pay/
 
 ## The problem
 
@@ -57,7 +57,7 @@ Optional: copy `.env.example` to `.env` for your own reference, or paste a CoinG
 
 ## Screenshots
 
-_Add 2–4 screenshots or GIFs here before submitting: live quote, liquidity badge, QR invoice, trending pools table._
+Screenshots are being added soon: hero with live market strip, invoice quote with liquidity badge and QR, and trending Solana pools.
 
 ## Roadmap
 
