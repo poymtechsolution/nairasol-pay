@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NairaSol Pay — Price in Naira. Get paid in Solana tokens.</title>
 <meta name="description" content="Nigerian merchants price in naira and accept SOL, USDC and Solana tokens with a live CoinGecko rate, liquidity check and Solana Pay QR.">
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--bg:#07130f;--panel:#0d2019;--panel2:#102a20;--line:#1e4536;--text:#f2fff8;--muted:#a7c9b8;--green:#14f195;--purple:#9945ff;--gold:#ffd166;--red:#ff6b6b;--radius:18px}
 *{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
@@ -31,7 +31,7 @@ input:focus,select:focus{border-color:var(--green)}
 .quote .big{font-size:1.7rem;font-weight:900;letter-spacing:-.02em}.muted{color:var(--muted)} .small{font-size:.86rem}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800}
 .good{background:rgba(20,241,149,.15);color:var(--green)} .warn{background:rgba(255,209,102,.15);color:var(--gold)} .bad{background:rgba(255,107,107,.15);color:var(--red)}
-#qrBox{display:none;text-align:center;margin-top:18px}#qrBox canvas{background:#fff;padding:12px;border-radius:16px;max-width:100%}
+#qrBox{display:none;text-align:center;margin-top:18px}#qr{display:inline-block;background:#fff;padding:14px;border-radius:16px}#qr img,#qr canvas{display:block;max-width:100%}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions .btn{flex:1;min-width:150px}
 section{margin-top:26px} h2{font-size:1.45rem;letter-spacing:-.02em;margin-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:14px}
@@ -100,7 +100,7 @@ details{margin-top:14px} summary{cursor:pointer;color:var(--muted);font-weight:7
       <div class="muted small" id="liquidityText"></div>
     </div>
     <div id="qrBox">
-      <canvas id="qr" width="260" height="260"></canvas>
+      <div id="qr"></div>
       <p class="muted small">Scan with a Solana wallet (Phantom, Solflare…)</p>
       <div class="actions">
         <a class="btn ghost" id="payLink" href="#">Open wallet to pay</a>
@@ -238,7 +238,8 @@ async function makeQuote(){
   $("payLink").href=payUrl;
   $("waLink").href=`https://wa.me/?text=${encodeURIComponent(`Hello, please pay ${fmtNGN(ngn)} for ${item} (${business}). Pay with ${tok.sym} here: ${lastInvoiceUrl}`)}`;
   $("qrBox").style.display="block";
-  if(window.QRCode&&QRCode.toCanvas){await QRCode.toCanvas($("qr"),payUrl,{width:260,margin:1})}
+  $("qr").innerHTML="";
+  if(window.QRCode){new QRCode($("qr"),{text:payUrl,width:260,height:260,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}
   $("payStatus").textContent="Invoice created. Share it on WhatsApp or let the customer scan the QR.";
   saveInvoice(business,item,ngn,tok.sym,amount);
  }catch(e){
