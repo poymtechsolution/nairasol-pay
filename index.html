@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NairaSol Pay — Price in Naira. Get paid in Solana tokens.</title>
+<meta name="description" content="Nigerian merchants price in naira and accept SOL, USDC and Solana tokens with a live CoinGecko rate, liquidity check and Solana Pay QR.">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+:root{--bg:#07130f;--panel:#0d2019;--panel2:#102a20;--line:#1e4536;--text:#f2fff8;--muted:#a7c9b8;--green:#14f195;--purple:#9945ff;--gold:#ffd166;--red:#ff6b6b;--radius:18px}
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(153,69,255,.35),transparent 60%),radial-gradient(800px 500px at -10% 0,rgba(20,241,149,.22),transparent 55%),var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--green)} .wrap{max-width:1120px;margin:0 auto;padding:20px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 22px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:1.35rem;letter-spacing:-.02em}.logo span{color:var(--green)}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:7px 12px;border-radius:999px;color:var(--muted);font-size:.85rem}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+h1{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.05;letter-spacing:-.03em;margin:10px 0 14px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--green),#7ee8fa,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);font-size:1.08rem;max-width:620px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+label{display:block;font-size:.86rem;color:var(--muted);margin:14px 0 6px;font-weight:650}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#081a13;color:var(--text);font-size:1rem;outline:none}
+input:focus,select:focus{border-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font-weight:800;border-radius:999px;padding:14px 20px;font-size:1rem;transition:.15s}
+.btn:hover{transform:translateY(-1px)} .primary{background:linear-gradient(90deg,var(--green),#7ee8fa);color:#042117;width:100%;margin-top:18px}
+.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)} .wa{background:#25d366;color:#052e16}
+.quote{margin-top:18px;border:1px dashed var(--line);border-radius:14px;padding:16px;background:rgba(0,0,0,.22)}
+.quote .big{font-size:1.7rem;font-weight:900;letter-spacing:-.02em}.muted{color:var(--muted)} .small{font-size:.86rem}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800}
+.good{background:rgba(20,241,149,.15);color:var(--green)} .warn{background:rgba(255,209,102,.15);color:var(--gold)} .bad{background:rgba(255,107,107,.15);color:var(--red)}
+#qrBox{display:none;text-align:center;margin-top:18px}#qrBox canvas{background:#fff;padding:12px;border-radius:16px;max-width:100%}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions .btn{flex:1;min-width:150px}
+section{margin-top:26px} h2{font-size:1.45rem;letter-spacing:-.02em;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:14px}
+.tile{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tile .sym{font-weight:900}.tile .price{font-size:1.25rem;font-weight:850;margin:4px 0}
+.up{color:var(--green)} .down{color:var(--red)}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.94rem}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.step b{color:var(--green)} footer{color:var(--muted);text-align:center;padding:34px 10px 18px;font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#eafff4;color:#042117;font-weight:800;padding:12px 18px;border-radius:999px;transition:.25s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)} .hidden{display:none!important}
+details{margin-top:14px} summary{cursor:pointer;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="logo">Naira<span>Sol</span> Pay</div>
+  <div class="pill">Built for the CoinGecko Long Tail Hackathon · Consumer Apps</div>
+</nav>
+
+<div class="hero">
+  <div>
+    <div class="pill">🇳🇬 For Nigerian merchants &amp; creators</div>
+    <h1>Price in naira.<br><em>Get paid in Solana tokens.</em></h1>
+    <p class="lede">Your customer should not need a calculator, three tabs and a prayer. Enter your price in ₦, pick a token, and NairaSol Pay quotes the live CoinGecko rate, checks the token's Solana pool liquidity, and creates a Solana Pay QR plus a WhatsApp-ready invoice.</p>
+    <div class="steps">
+      <div class="tile step"><b>1 · Price in ₦</b><p class="muted">Sell the way you already think — in naira.</p></div>
+      <div class="tile step"><b>2 · Check liquidity</b><p class="muted">See if the token can actually be sold after payment.</p></div>
+      <div class="tile step"><b>3 · Scan &amp; pay</b><p class="muted">Solana Pay QR, WhatsApp invoice, on-chain confirmation check.</p></div>
+    </div>
+    <section>
+      <h2>Live market strip</h2>
+      <p class="muted small">Prices in naira, refreshed from CoinGecko. <span id="marketTime"></span></p>
+      <div class="grid" id="marketGrid"><div class="tile muted">Loading live prices…</div></div>
+    </section>
+  </div>
+
+  <div class="card" id="invoiceCard">
+    <h2 id="formTitle">Create a payment request</h2>
+    <p class="muted small">No custody. Funds go straight to the merchant's Solana wallet.</p>
+    <label>Business name</label>
+    <input id="business" placeholder="e.g. Bashara Modest Fashion" value="">
+    <label>What is the customer paying for?</label>
+    <input id="item" placeholder="e.g. Men's luxury native outfit" value="">
+    <div class="row">
+      <div><label>Price in naira (₦)</label><input id="ngn" type="number" min="1" step="any" placeholder="25000"></div>
+      <div><label>Customer pays with</label>
+        <select id="token">
+          <option value="usd-coin">USDC — stable</option>
+          <option value="solana">SOL</option>
+          <option value="bonk">BONK</option>
+          <option value="jupiter-exchange-solana">JUP</option>
+          <option value="dogwifcoin">WIF</option>
+        </select>
+      </div>
+    </div>
+    <label>Merchant Solana wallet address</label>
+    <input id="wallet" placeholder="Paste a Solana wallet address" autocomplete="off" spellcheck="false">
+    <button class="btn primary" id="quoteBtn">Get live quote &amp; QR</button>
+    <div class="quote" id="quoteBox">
+      <div class="muted small">Customer pays</div>
+      <div class="big" id="quoteAmount">—</div>
+      <div class="muted small" id="quoteRate">Enter a price to see the live rate.</div>
+      <div style="margin-top:10px" id="liquidityBadge"></div>
+      <div class="muted small" id="liquidityText"></div>
+    </div>
+    <div id="qrBox">
+      <canvas id="qr" width="260" height="260"></canvas>
+      <p class="muted small">Scan with a Solana wallet (Phantom, Solflare…)</p>
+      <div class="actions">
+        <a class="btn ghost" id="payLink" href="#">Open wallet to pay</a>
+        <a class="btn wa" id="waLink" target="_blank" rel="noopener" href="#">Send on WhatsApp</a>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="copyLink">Copy invoice link</button>
+        <button class="btn ghost" id="checkBtn">Check if paid</button>
+      </div>
+      <p class="muted small" id="payStatus" style="margin-top:10px"></p>
+    </div>
+    <details>
+      <summary>CoinGecko API key (optional)</summary>
+      <label>Your CoinGecko Demo / Analyst key — stored only in this browser, never sent anywhere except CoinGecko</label>
+      <input id="apiKey" placeholder="CG-…" autocomplete="off" spellcheck="false">
+      <button class="btn ghost" id="saveKey" style="margin-top:10px;width:100%">Save key in this browser</button>
+    </details>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Trending on Solana right now</h2>
+  <p class="muted small">Long-tail pools from CoinGecko on-chain data. Liquidity is the first safety check before accepting any token.</p>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Pool</th><th>Price</th><th>24h</th><th>Liquidity</th><th>24h volume</th><th>DEX</th></tr></thead>
+    <tbody id="poolRows"><tr><td colspan="6" class="muted">Loading trending Solana pools…</td></tr></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Why this matters</h2>
+  <div class="grid">
+    <div class="tile"><h3>Merchants think in ₦</h3><p class="muted">A shop in Ilorin prices a kaftan at ₦25,000 — not 0.0004 of a memecoin. NairaSol Pay keeps the naira price fixed and does the token maths live.</p></div>
+    <div class="tile"><h3>Liquidity before acceptance</h3><p class="muted">Accepting a token is easy. Selling it later is the hard part. Every quote checks real Solana pool liquidity first.</p></div>
+    <div class="tile"><h3>WhatsApp-native</h3><p class="muted">Nigerian commerce already happens on WhatsApp. The invoice link opens straight into a chat, ready to send.</p></div>
+    <div class="tile"><h3>No custody, no seed phrases</h3><p class="muted">NairaSol Pay never holds funds or keys. Payment goes wallet-to-wallet on Solana and can be verified on-chain.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Payments via Solana Pay · Built by POYMTECHSolution, Ilorin, Nigeria</p>
+  <p>Not financial advice. Token prices move — quotes refresh live and should be re-checked before paying.</p>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKENS={
+ "usd-coin":{sym:"USDC",mint:"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",dec:6},
+ "solana":{sym:"SOL",mint:null,poolMint:"So11111111111111111111111111111111111111112",dec:9},
+ "bonk":{sym:"BONK",mint:"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",dec:5},
+ "jupiter-exchange-solana":{sym:"JUP",mint:"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",dec:6},
+ "dogwifcoin":{sym:"WIF",mint:"EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",dec:6}
+};
+const MARKET=[["solana","SOL"],["bitcoin","BTC"],["ethereum","ETH"],["usd-coin","USDC"],["bonk","BONK"],["jupiter-exchange-solana","JUP"]];
+const $=id=>document.getElementById(id);
+const fmtNGN=n=>"₦"+Number(n).toLocaleString("en-NG",{maximumFractionDigits:n<10?4:2});
+const fmtUSD=n=>"$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:n<1?6:2});
+let lastQuote=null,lastReference=null,lastInvoiceUrl="";
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
+function cgHeaders(){const k=localStorage.getItem("cg_key");return k?{"x-cg-demo-api-key":k}:{}}
+async function cgFetch(url){const r=await fetch(url,{headers:cgHeaders()});if(!r.ok)throw new Error("CoinGecko "+r.status);return r.json()}
+
+async function loadMarket(){
+ try{
+  const ids=MARKET.map(m=>m[0]).join(",");
+  const data=await cgFetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=ngn,usd&include_24hr_change=true`);
+  $("marketGrid").innerHTML=MARKET.map(([id,sym])=>{
+    const d=data[id];if(!d)return "";
+    const ch=d.ngn_24h_change||0;
+    return `<div class="tile"><div class="sym">${sym}</div><div class="price">${fmtNGN(d.ngn)}</div><div class="muted small">${fmtUSD(d.usd)} · <span class="${ch>=0?"up":"down"}">${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(2)}% 24h</span></div></div>`;
+  }).join("");
+  $("marketTime").textContent="Updated "+new Date().toLocaleTimeString("en-NG")+".";
+ }catch(e){$("marketGrid").innerHTML=`<div class="tile muted">Live prices are rate-limited right now. Add a free CoinGecko API key below, or try again in a minute.</div>`}
+}
+
+async function loadPools(){
+ try{
+  const data=await fetch("https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?include=dex&page=1").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  const dexes={};(data.included||[]).forEach(i=>dexes[i.id]=i.attributes&&i.attributes.name);
+  $("poolRows").innerHTML=(data.data||[]).slice(0,10).map(p=>{
+    const a=p.attributes||{},ch=parseFloat((a.price_change_percentage||{}).h24||0);
+    const dex=dexes[p.relationships&&p.relationships.dex&&p.relationships.dex.data&&p.relationships.dex.data.id]||"Solana DEX";
+    return `<tr><td><b>${a.name||"Pool"}</b></td><td>${fmtUSD(parseFloat(a.base_token_price_usd||0))}</td><td class="${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(1)}%</td><td>${fmtUSD(parseFloat(a.reserve_in_usd||0))}</td><td>${fmtUSD(parseFloat((a.volume_usd||{}).h24||0))}</td><td>${dex}</td></tr>`;
+  }).join("")||`<tr><td colspan="6" class="muted">No pool data returned.</td></tr>`;
+ }catch(e){$("poolRows").innerHTML=`<tr><td colspan="6" class="muted">Trending pools are unavailable right now (${e.message}).</td></tr>`}
+}
+
+function base58(bytes){
+ const A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";let out="";
+ for(const b of bytes){let carry=b;for(let i=0;i<out.length;i++){carry+=A.indexOf(out[i])<<8;out[i]=A[carry%58];carry=(carry/58)|0}while(carry){out+=A[carry%58];carry=(carry/58)|0}}
+ for(const b of bytes){if(b===0)out+="1";else break}
+ return out.split("").reverse().join("");
+}
+function newReference(){const b=new Uint8Array(32);crypto.getRandomValues(b);return base58(b)}
+const validWallet=w=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w.trim());
+
+async function liquidityFor(sym,mint){
+ try{
+  const data=await fetch(`https://api.geckoterminal.com/api/v2/search/pools?query=${encodeURIComponent(sym)}&network=solana&page=1`).then(r=>r.json());
+  // Only count pools that actually contain this token's mint (avoids lookalike pools)
+  const hasMint=p=>{const r=p.relationships||{};return [r.base_token,r.quote_token].some(t=>t&&t.data&&t.data.id===`solana_${mint}`)};
+  const matched=mint?(data.data||[]).filter(hasMint):[];
+  const pools=(matched.length?matched:(data.data||[])).slice(0,5);
+  const liq=pools.reduce((s,p)=>s+parseFloat((p.attributes||{}).reserve_in_usd||0),0);
+  const vol=pools.reduce((s,p)=>s+parseFloat(((p.attributes||{}).volume_usd||{}).h24||0),0);
+  return{liq,vol,count:pools.length};
+ }catch(e){return null}
+}
+
+async function makeQuote(){
+ const ngn=parseFloat($("ngn").value),id=$("token").value,tok=TOKENS[id],wallet=$("wallet").value.trim();
+ if(!ngn||ngn<=0){toast("Enter the price in naira first.");return}
+ if(!validWallet(wallet)){toast("Paste a valid Solana wallet address for the merchant.");return}
+ $("quoteBtn").textContent="Getting live quote…";
+ try{
+  const data=await cgFetch(`https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=ngn,usd&include_24hr_change=true`);
+  const rate=data[id].ngn,amount=ngn/rate;
+  lastQuote={ngn,id,sym:tok.sym,rate,amount,usd:data[id].usd};
+  $("quoteAmount").textContent=`${amount.toLocaleString("en-US",{maximumFractionDigits:tok.sym==="BONK"?0:6})} ${tok.sym}`;
+  $("quoteRate").textContent=`${fmtNGN(ngn)} at 1 ${tok.sym} = ${fmtNGN(rate)} (${fmtUSD(data[id].usd)}) · live CoinGecko rate, ${new Date().toLocaleTimeString("en-NG")}`;
+  const liq=await liquidityFor(tok.sym,tok.mint||tok.poolMint);
+  if(liq){
+    const level=liq.liq>=1000000?["good","Deep liquidity"]:liq.liq>=100000?["warn","Moderate liquidity"]:["bad","Thin liquidity — be careful"];
+    $("liquidityBadge").innerHTML=`<span class="badge ${level[0]}">${level[1]}</span>`;
+    $("liquidityText").textContent=`Top Solana pools for ${tok.sym}: ${fmtUSD(liq.liq)} liquidity, ${fmtUSD(liq.vol)} 24h volume across ${liq.count} pools (CoinGecko on-chain data).`;
+  }
+  lastReference=newReference();
+  const business=$("business").value.trim()||"Merchant",item=$("item").value.trim()||"Payment";
+  const params=new URLSearchParams({amount:amount.toFixed(tok.dec),reference:lastReference,label:business,message:item,memo:`NairaSol Pay: ${item} (${fmtNGN(ngn)})`});
+  if(tok.mint)params.set("spl-token",tok.mint);
+  const payUrl=`solana:${wallet}?${params.toString()}`;
+  lastInvoiceUrl=`${location.origin}${location.pathname}?pay=1&business=${encodeURIComponent(business)}&item=${encodeURIComponent(item)}&ngn=${ngn}&token=${id}&wallet=${encodeURIComponent(wallet)}`;
+  $("payLink").href=payUrl;
+  $("waLink").href=`https://wa.me/?text=${encodeURIComponent(`Hello, please pay ${fmtNGN(ngn)} for ${item} (${business}). Pay with ${tok.sym} here: ${lastInvoiceUrl}`)}`;
+  $("qrBox").style.display="block";
+  if(window.QRCode&&QRCode.toCanvas){await QRCode.toCanvas($("qr"),payUrl,{width:260,margin:1})}
+  $("payStatus").textContent="Invoice created. Share it on WhatsApp or let the customer scan the QR.";
+  saveInvoice(business,item,ngn,tok.sym,amount);
+ }catch(e){
+   toast("Could not get a live quote ("+e.message+"). Add a free CoinGecko API key below or retry shortly.");
+ }finally{$("quoteBtn").textContent="Get live quote & QR"}
+}
+
+function saveInvoice(business,item,ngn,sym,amount){
+ try{const list=JSON.parse(localStorage.getItem("nairasol_invoices")||"[]");
+ list.unshift({business,item,ngn,sym,amount,reference:lastReference,at:new Date().toISOString()});
+ localStorage.setItem("nairasol_invoices",JSON.stringify(list.slice(0,20)));}catch(e){}
+}
+
+async function checkPaid(){
+ if(!lastReference){toast("Create an invoice first.");return}
+ $("payStatus").textContent="Checking Solana for this payment reference…";
+ try{
+  const r=await fetch("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getSignaturesForAddress",params:[lastReference,{limit:5}]})}).then(x=>x.json());
+  const sigs=r.result||[];
+  $("payStatus").innerHTML=sigs.length
+    ?`✅ Payment found on Solana. <a target="_blank" rel="noopener" href="https://solscan.io/tx/${sigs[0].signature}">View transaction</a>`
+    :"No payment found yet for this invoice. If the customer just paid, wait a few seconds and check again.";
+ }catch(e){$("payStatus").textContent="Could not reach Solana RPC right now. Try again shortly."}
+}
+
+$("quoteBtn").addEventListener("click",makeQuote);
+$("checkBtn").addEventListener("click",checkPaid);
+$("copyLink").addEventListener("click",async()=>{if(lastInvoiceUrl){await navigator.clipboard.writeText(lastInvoiceUrl);toast("Invoice link copied.")}});
+$("saveKey").addEventListener("click",()=>{const k=$("apiKey").value.trim();if(k){localStorage.setItem("cg_key",k);toast("CoinGecko key saved in this browser only.");loadMarket();}else{localStorage.removeItem("cg_key");toast("CoinGecko key removed.");}});
+if(localStorage.getItem("cg_key"))$("apiKey").placeholder="Key saved in this browser (paste a new one to replace)";
+
+// Customer view from a shared invoice link
+const q=new URLSearchParams(location.search);
+if(q.get("pay")==="1"){
+ $("formTitle").textContent="Pay this invoice";
+ $("business").value=q.get("business")||"";$("item").value=q.get("item")||"";
+ $("ngn").value=q.get("ngn")||"";$("wallet").value=q.get("wallet")||"";
+ if(TOKENS[q.get("token")])$("token").value=q.get("token");
+ document.getElementById("invoiceCard").scrollIntoView({behavior:"smooth"});
+ setTimeout(makeQuote,600);
+}
+loadMarket();loadPools();setInterval(loadMarket,60000);
+</script>
+</body>
+</html>
