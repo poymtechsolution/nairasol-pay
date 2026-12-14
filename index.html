@@ -27,6 +27,9 @@ input:focus,select:focus{border-color:var(--green)}
 .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font-weight:800;border-radius:999px;padding:14px 20px;font-size:1rem;transition:.15s}
 .btn:hover{transform:translateY(-1px)} .primary{background:linear-gradient(90deg,var(--green),#7ee8fa);color:#042117;width:100%;margin-top:18px}
 .ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)} .wa{background:#25d366;color:#052e16}
+.walletBtn{background:linear-gradient(90deg,var(--purple),#7ee8fa);color:#fff;width:100%;margin-top:14px;font-size:1.05rem;padding:16px 20px;box-shadow:0 10px 30px rgba(153,69,255,.35)}
+.walletStatus{margin-top:10px;font-size:.9rem;color:var(--muted);text-align:center;word-break:break-all}
+.walletStatus b{color:var(--green)} .disconnectBtn{width:100%;margin-top:8px;padding:10px 16px}
 .quote{margin-top:18px;border:1px dashed var(--line);border-radius:14px;padding:16px;background:rgba(0,0,0,.22)}
 .quote .big{font-size:1.7rem;font-weight:900;letter-spacing:-.02em}.muted{color:var(--muted)} .small{font-size:.86rem}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800}
@@ -73,6 +76,9 @@ details{margin-top:14px} summary{cursor:pointer;color:var(--muted);font-weight:7
   <div class="card" id="invoiceCard">
     <h2 id="formTitle">Create a payment request</h2>
     <p class="muted small">No custody. Funds go straight to the merchant's Solana wallet.</p>
+    <button class="btn walletBtn" id="connectBtn" type="button">👛 Connect Wallet</button>
+    <div class="walletStatus" id="walletStatus">Connect Phantom or Solflare — or paste a wallet address below.</div>
+    <button class="btn ghost disconnectBtn hidden" id="disconnectBtn" type="button">Disconnect / change wallet</button>
     <label>Business name</label>
     <input id="business" placeholder="e.g. Bashara Modest Fashion" value="">
     <label>What is the customer paying for?</label>
@@ -90,7 +96,7 @@ details{margin-top:14px} summary{cursor:pointer;color:var(--muted);font-weight:7
       </div>
     </div>
     <label>Merchant Solana wallet address</label>
-    <input id="wallet" placeholder="Paste a Solana wallet address" autocomplete="off" spellcheck="false">
+    <input id="wallet" placeholder="Connect wallet above, or paste a Solana wallet address" autocomplete="off" spellcheck="false">
     <button class="btn primary" id="quoteBtn">Get live quote &amp; QR</button>
     <div class="quote" id="quoteBox">
       <div class="muted small">Customer pays</div>
@@ -215,7 +221,7 @@ async function liquidityFor(sym,mint){
 async function makeQuote(){
  const ngn=parseFloat($("ngn").value),id=$("token").value,tok=TOKENS[id],wallet=$("wallet").value.trim();
  if(!ngn||ngn<=0){toast("Enter the price in naira first.");return}
- if(!validWallet(wallet)){toast("Paste a valid Solana wallet address for the merchant.");return}
+ if(!validWallet(wallet)){toast("Connect your wallet, or paste a valid Solana wallet address.");return}
  $("quoteBtn").textContent="Getting live quote…";
  try{
   const data=await cgFetch(`https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=ngn,usd&include_24hr_change=true`);
@@ -265,6 +271,72 @@ async function checkPaid(){
     :"No payment found yet for this invoice. If the customer just paid, wait a few seconds and check again.";
  }catch(e){$("payStatus").textContent="Could not reach Solana RPC right now. Try again shortly."}
 }
+
+
+// ---- Connect Wallet (Phantom / Solflare injected providers) ----
+let walletProvider=null, connectedAddress="";
+function getWalletProvider(){
+  if(window.phantom&&window.phantom.solana)return{name:"Phantom",provider:window.phantom.solana};
+  if(window.solana&&(window.solana.isPhantom||window.solana.isSolflare))return{name:window.solana.isPhantom?"Phantom":"Solflare",provider:window.solana};
+  if(window.solflare)return{name:"Solflare",provider:window.solflare};
+  if(window.solana)return{name:"Solana wallet",provider:window.solana};
+  return null;
+}
+const shortAddr=a=>a?a.slice(0,4)+"…"+a.slice(-4):"";
+function setConnected(name,address){
+  connectedAddress=address||"";
+  if(address){
+    $("wallet").value=address;
+    $("connectBtn").textContent="✅ Connected · "+shortAddr(address);
+    $("walletStatus").innerHTML="Connected with <b>"+name+"</b>: "+shortAddr(address)+" — this address will receive payment. You can still edit it below.";
+    $("disconnectBtn").classList.remove("hidden");
+  }else{
+    $("connectBtn").textContent="👛 Connect Wallet";
+    $("walletStatus").textContent="Connect Phantom or Solflare — or paste a wallet address below.";
+    $("disconnectBtn").classList.add("hidden");
+  }
+}
+function noWalletMessage(){
+  const here=encodeURIComponent(location.href);
+  $("walletStatus").innerHTML='No Solana wallet found in this browser. <a href="https://phantom.app/download" target="_blank" rel="noopener">Install Phantom</a> or <a href="https://solflare.com/download" target="_blank" rel="noopener">Solflare</a>, <a href="https://phantom.app/ul/browse/'+here+'" rel="noopener">open this page in the Phantom app</a> — or simply paste a wallet address below, that still works.';
+  toast("No wallet found — install Phantom, or paste an address below.");
+}
+async function connectWallet(onlyIfTrusted){
+  const found=getWalletProvider();
+  if(!found){if(!onlyIfTrusted)noWalletMessage();return}
+  walletProvider=found.provider;
+  try{
+    if(!onlyIfTrusted)$("connectBtn").textContent="Connecting… check your wallet";
+    let resp;
+    try{resp=await walletProvider.connect(onlyIfTrusted?{onlyIfTrusted:true}:undefined)}
+    catch(e){if(onlyIfTrusted)return; resp=await walletProvider.connect()}
+    const pk=(resp&&resp.publicKey)||walletProvider.publicKey;
+    const address=pk?pk.toString():"";
+    if(!address)throw new Error("No address returned");
+    setConnected(found.name,address);
+    if(!onlyIfTrusted)toast("Wallet connected: "+shortAddr(address));
+    if(walletProvider.on){
+      walletProvider.on("accountChanged",newPk=>{
+        if(newPk)setConnected(found.name,newPk.toString());
+        else setConnected(found.name,"");
+      });
+      walletProvider.on("disconnect",()=>setConnected(found.name,""));
+    }
+  }catch(e){
+    setConnected(found.name,connectedAddress);
+    if(!onlyIfTrusted){
+      $("walletStatus").textContent="Connection was cancelled or rejected. Tap Connect Wallet to try again, or paste a wallet address below.";
+      toast("Wallet connection cancelled.");
+    }
+  }
+}
+$("connectBtn").addEventListener("click",()=>connectWallet(false));
+$("disconnectBtn").addEventListener("click",async()=>{
+  try{if(walletProvider&&walletProvider.disconnect)await walletProvider.disconnect()}catch(e){}
+  connectedAddress="";$("wallet").value="";setConnected("","");
+  toast("Wallet disconnected. Connect again or paste an address.");
+});
+window.addEventListener("load",()=>setTimeout(()=>connectWallet(true),400));
 
 $("quoteBtn").addEventListener("click",makeQuote);
 $("checkBtn").addEventListener("click",checkPaid);

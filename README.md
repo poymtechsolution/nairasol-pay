@@ -16,7 +16,7 @@ Nigerian commerce runs on naira prices and WhatsApp chats. Crypto payments break
 
 ## How it works
 
-1. Merchant enters business name, item, price in ₦, token, and their Solana wallet address.
+1. Merchant taps **Connect Wallet** (Phantom/Solflare) — or pastes a Solana wallet address — and enters business name, item, price in ₦, and token. The connected address fills the merchant wallet field automatically; disconnect/change is supported, and visitors without a wallet get install links while paste-address keeps working.
 2. The app fetches the live token price in NGN and USD from CoinGecko and shows exactly how much the customer pays.
 3. The app checks the token's top Solana DEX pools (liquidity and 24h volume) and shows a plain-language badge: deep, moderate, or thin liquidity.
 4. A Solana Pay URL and QR code are generated with a unique payment reference. The merchant can share the invoice on WhatsApp or let the customer scan in person.
@@ -40,6 +40,7 @@ The app works on CoinGecko's public endpoints out of the box. A user can optiona
 - **Solana Pay** payment URLs (`solana:<recipient>?amount=…&spl-token=…&reference=…`) for native SOL and SPL tokens (USDC, BONK, JUP, WIF) with their real mainnet mint addresses.
 - **QR codes** encoding the Solana Pay URL for in-person payment with Phantom, Solflare and other Solana wallets.
 - **Payment references**: each invoice carries a unique reference key; the app verifies payment by querying Solana mainnet RPC (`getSignaturesForAddress`) and linking to Solscan.
+- **Connect Wallet**: injected Phantom (`window.phantom.solana`) / Solflare (`window.solana`, `window.solflare`) provider connection with connected-address display, account-change handling, and graceful no-wallet fallback. No keys or seed phrases are ever requested.
 - **Solana on-chain market data** (DEX pools, liquidity, volume) drives the liquidity safety check.
 
 ## Run it locally
