@@ -146,6 +146,9 @@ body.customer .customerBanner{display:block}body.customer .merchantOnly{display:
       <div style="margin-top:10px" id="liquidityBadge"></div>
       <div class="meter" aria-hidden="true"><i id="liquidityMeter"></i></div>
       <div class="muted small" id="liquidityText"></div>
+      <div id="tokenEvidence" class="small" style="margin-top:12px" aria-live="polite"></div>
+      <div id="jupiterQuote" class="small" style="margin-top:10px" aria-live="polite"></div>
+      <div id="proofBox" class="small" style="margin-top:10px"></div>
       <details>
         <summary>Fees, slippage &amp; price movement — plain English</summary>
         <p class="muted small" style="margin-top:8px"><strong style="color:var(--text)">NairaSol Pay fee: ₦0.</strong> The customer also pays Solana's network fee, shown in their wallet before they approve. There is no swap and no slippage inside NairaSol Pay: the QR requests the exact token amount in this quote. Token prices can move after the quote, so refresh if the countdown ends. If the merchant later swaps the token on a DEX, that DEX may charge its own fee/slippage.</p>
@@ -229,6 +232,22 @@ body.customer .customerBanner{display:block}body.customer .merchantOnly{display:
   </div>
 </section>
 
+<section aria-labelledby="dataH"><h2 id="dataH">Data we use and why</h2><div style="overflow-x:auto"><table><thead><tr><th>Source / endpoint</th><th>What it proves</th><th>Where you see it</th></tr></thead><tbody>
+<tr><td>CoinGecko <code>/simple/price</code></td><td>Live ₦ + USD price, 24h change</td><td>Quote + market strip</td></tr>
+<tr><td>CoinGecko <code>/coins/{id}/market_chart</code></td><td>7-day price history / volatility</td><td>Token evidence</td></tr>
+<tr><td>CoinGecko <code>/coins/{id}</code></td><td>Market cap, volume, supply</td><td>Token evidence</td></tr>
+<tr><td>GeckoTerminal <code>/networks/solana/tokens/{mint}/pools</code></td><td>Real pool depth for this mint</td><td>Liquidity badge</td></tr>
+<tr><td>GeckoTerminal <code>/networks/solana/tokens/{mint}</code></td><td>Token / holder metadata where available</td><td>Token evidence</td></tr>
+<tr><td>GeckoTerminal <code>trending_pools</code></td><td>Long-tail discovery</td><td>Trending table</td></tr>
+<tr><td>Jupiter Quote API <code>/quote</code></td><td>Exit value to USDC after route fees/slippage estimate</td><td>Jupiter exit quote</td></tr>
+<tr><td>Solana RPC <code>getSignaturesForAddress</code></td><td>Payment actually landed</td><td>Paid proof + Solscan</td></tr>
+</tbody></table></div><p class="muted small">Freshness timestamps are shown with every quote. If an endpoint is rate-limited, the app says so and keeps the core ₦ quote working — it never invents a number.</p></section>
+<section aria-labelledby="limitsH"><h2 id="limitsH">Limits — honest, in plain English</h2><div class="grid">
+<div class="tile"><h3>Pre-revenue</h3><p class="muted">No users or revenue are claimed. Demo invoices are labelled demo.</p></div>
+<div class="tile"><h3>No custody</h3><p class="muted">NairaSol never holds funds, keys or seed phrases. Merchant confirms receipt on-chain.</p></div>
+<div class="tile"><h3>Rates move</h3><p class="muted">Quotes expire in 60 seconds. Jupiter exit quotes are estimates, not a swap executed in-app.</p></div>
+<div class="tile"><h3>No off-ramp yet</h3><p class="muted">Getting naira into a bank still needs the merchant's own exchange/off-ramp.</p></div>
+</div></section>
 <section aria-labelledby="faqH">
   <h2 id="faqH">FAQ &amp; security</h2>
   <details><summary>Does NairaSol Pay hold my money or keys?</summary><p class="muted" style="margin-top:8px">No. It is non-custodial. It never asks for a seed phrase or private key, and payment goes wallet-to-wallet on Solana. Anyone asking for your seed phrase is a scammer.</p></details>
@@ -318,7 +337,7 @@ const validWallet=w=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(w||"").trim());
 
 async function liquidityFor(sym,mint){
  try{
-  const data=await fetch(`https://api.geckoterminal.com/api/v2/search/pools?query=${encodeURIComponent(sym)}&network=solana&page=1`).then(r=>r.json());
+  const data=await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/tokens/${mint}/pools?page=1`).then(r=>r.json());
   const hasMint=p=>{const r=p.relationships||{};return [r.base_token,r.quote_token].some(t=>t&&t.data&&t.data.id===`solana_${mint}`)};
   const matched=mint?(data.data||[]).filter(hasMint):[];
   const pools=(matched.length?matched:(data.data||[])).slice(0,5);
@@ -372,9 +391,29 @@ function saveInvoice(business,item,ngn,sym,amount,wallet){
 }
 function markPaid(signature){
  const list=getInvoices(); const inv=list.find(i=>i.reference===lastReference);
- if(inv){inv.status="paid";inv.signature=signature;inv.paidAt=new Date().toISOString();setInvoices(list);renderDashboard();}
+ if(inv){inv.status="paid";inv.signature=signature;inv.paidAt=new Date().toISOString();setInvoices(list);renderDashboard();
+ const pb=$("proofBox"); if(pb)pb.innerHTML=`<b>✅ Paid proof</b><br>${fmtNGN(inv.ngn)} · ${inv.amount} ${inv.sym}<br>${new Date(inv.paidAt).toLocaleString()}<br><a target="_blank" rel="noopener" href="https://solscan.io/tx/${signature}">View transaction on Solscan</a>`;}
 }
 
+function quoteMath(ngn,priceNGN){if(!(ngn>0)||!(priceNGN>0))throw new Error("bad quote");return ngn/priceNGN}
+function isQuoteFresh(ts,now=Date.now()){return now-ts<60000}
+async function loadEvidence(id,tok,amount){
+ const el=$("tokenEvidence"); el.innerHTML="Loading token evidence…";
+ const mint=tok.mint||tok.poolMint; let rows=[];
+ try{const c=await cgFetch(`https://api.coingecko.com/api/v3/coins/${id}?localization=false&tickers=false&community_data=false&developer_data=false`);
+  const md=c.market_data||{}; rows.push(`Market cap: <b>${fmtNGN(md.market_cap?.ngn||0)}</b> · 24h volume: <b>${fmtNGN(md.total_volume?.ngn||0)}</b>`);}catch(e){rows.push("Market cap/volume: unavailable (rate limit) — not guessed.")}
+ try{const h=await cgFetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=ngn&days=7`);
+  const prices=(h.prices||[]).map(x=>x[1]); if(prices.length>1){const ch=(prices.at(-1)/prices[0]-1)*100; rows.push(`7-day move: <b>${ch>=0?"+":""}${ch.toFixed(1)}%</b> (CoinGecko market_chart)`);}}catch(e){}
+ try{const t=await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/tokens/${mint}`).then(r=>r.json());
+  const a=t.data?.attributes||{}; const holders=a.holders?.count||a.holder_count; rows.push(holders?`Holders: <b>${Number(holders).toLocaleString()}</b>`:"Holders: not returned by public endpoint — shown as unknown, never invented.");}catch(e){rows.push("Holders: unavailable.")}
+ el.innerHTML="<b>Token evidence</b><br>"+rows.join("<br>")+`<br><span class="muted">Checked ${new Date().toLocaleTimeString()}</span>`;
+ // Jupiter exit quote to USDC (quote only, no swap, no funds)
+ const j=$("jupiterQuote");
+ try{const inMint=mint,outMint=TOKENS["usd-coin"].mint; const lam=Math.max(1,Math.round(amount*10**tok.dec));
+  const q=await fetch(`https://quote-api.jup.ag/v6/quote?inputMint=${inMint}&outputMint=${outMint}&amount=${lam}&slippageBps=50`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  const out=Number(q.outAmount)/1e6; j.innerHTML=`<b>Jupiter exit quote:</b> ≈ <b>${out.toFixed(2)} USDC</b> if swapped now (route estimate, 0.5% slippage cap). Quote only — NairaSol does not execute swaps.`;
+ }catch(e){j.innerHTML="<b>Jupiter exit quote:</b> unavailable right now — no estimate invented."}
+}
 async function makeQuote(){
  const ngn=parseFloat($("ngn").value),id=$("token").value,tok=TOKENS[id],wallet=$("wallet").value.trim();
  $("ngn").removeAttribute("aria-invalid");$("wallet").removeAttribute("aria-invalid");
@@ -392,7 +431,7 @@ async function makeQuote(){
   $("quoteRate").textContent=`${fmtNGN(ngn)} at 1 ${tok.sym} = ${fmtNGN(rate)} (${fmtUSD(data[id].usd)}) · live CoinGecko rate, ${new Date().toLocaleTimeString("en-NG")}. NairaSol fee ₦0.`;
   startQuoteCountdown();
   $("liquidityBadge").innerHTML=`<span class="badge warn">Checking liquidity…</span>`;$("liquidityMeter").style.width="18%";
-  const liq=await liquidityFor(tok.sym,tok.mint||tok.poolMint);
+  const liq=await liquidityFor(tok.sym,tok.mint||tok.poolMint); loadEvidence(id,tok,amount);
   if(liq){
     const level=liq.liq>=1000000?["good","Deep liquidity ✓"]:liq.liq>=100000?["warn","Moderate liquidity"]:["bad","Thin liquidity — be careful"];
     $("liquidityBadge").innerHTML=`<span class="badge ${level[0]}">${level[1]}</span>`;

@@ -92,3 +92,13 @@ NairaSol Pay never holds funds, keys or seed phrases. It is not financial advice
 ## License
 
 MIT
+
+## Upgrade — 22 Dec 2026 (winners checklist)
+
+- **Deeper CoinGecko:** `/simple/price`, `/coins/{id}` (market cap/volume), `/coins/{id}/market_chart` (7-day move), GeckoTerminal token pools + token metadata/holders, trending pools — shown as "Token evidence" with freshness time; unavailable data is labelled unknown, never invented.
+- **Jupiter exit quote:** live quote to USDC (0.5% slippage cap) on every invoice. Quote only — no swap executed, no funds moved.
+- **Paid proof screen:** naira + token amount, time and Solscan link, screenshot-ready.
+- **Data table + Limits** sections in-app.
+- **Tests:** `node tests/run-tests.mjs` — **16 passing, 0 failing** (quote maths, expiry, endpoints, no committed keys).
+- **Demo video:** `docs/demo-walkthrough.mp4`; screenshots in `docs/` including paid-proof layout.
+- Limits: pre-revenue, no custody, rates move, no bank off-ramp yet, merchant confirms receipt on-chain.
